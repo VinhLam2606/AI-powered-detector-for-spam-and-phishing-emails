@@ -1,49 +1,119 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Email Spam Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Security Check</title>
     <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #ecf0f1;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
         }
 
         .container {
-            width: 600px;
-            margin: 60px auto;
+            width: 800px;
             background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px #ccc;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
         }
 
         textarea {
             width: 100%;
             height: 150px;
-            padding: 10px;
+            padding: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-color);
+            outline: none;
         }
 
         button {
-            margin-top: 15px;
-            padding: 10px 25px;
-            font-size: 16px;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
+            transition: background 0.3s;
         }
 
-        .result {
-            margin-top: 20px;
-            font-size: 20px;
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        /* Result Display Area */
+        .results-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            flex: 1;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #7f8c8d;
+            margin-bottom: 10px;
             font-weight: bold;
         }
 
-        .spam {
-            color: red;
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
         }
 
-        .ham {
-            color: green;
+        /* Status Colors */
+        .status-danger {
+            background-color: #fadbd8;
+            border: 1px solid #e74c3c;
+            color: #c0392b;
+        }
+
+        .status-safe {
+            background-color: #d4efdf;
+            border: 1px solid #27ae60;
+            color: #27ae60;
+        }
+
+        .status-neutral {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #6c757d;
         }
     </style>
 </head>
@@ -51,20 +121,42 @@
 <body>
 
     <div class="container">
-        <h2>Hệ thống phát hiện Email Spam</h2>
+        <h1>🛡️ Email Security Check</h1>
 
         <form method="POST">
-            <textarea name="email" placeholder="Nhập nội dung email...">{{ email_text }}</textarea>
-            <br>
-            <button type="submit">Kiểm tra</button>
+            <textarea name="email" placeholder="Paste email content here to check...">{{ email_text }}</textarea>
+            <button type="submit">Analyze Now</button>
         </form>
 
-        {% if result %}
-        <div class="result 
-            {% if 'SPAM' in result %}spam{% else %}ham{% endif %}">
-            Kết quả: {{ result }}
+        <div class="results-container">
+
+            <div class="result-card 
+                {% if spam_result == 'SPAM' %}status-danger
+                {% elif spam_result == 'HAM' %}status-safe
+                {% else %}status-neutral{% endif %}">
+
+                <div class="result-title">Spam Detection</div>
+                <div class="result-value">
+                    {% if spam_result == 'SPAM' %} 🚫 SPAM
+                    {% elif spam_result == 'HAM' %} ✅ Legitimate (Ham)
+                    {% else %} -- {% endif %}
+                </div>
+            </div>
+
+            <div class="result-card 
+                {% if phish_result == 'PHISHING' %}status-danger
+                {% elif phish_result == 'SAFE' %}status-safe
+                {% else %}status-neutral{% endif %}">
+
+                <div class="result-title">Phishing Detection</div>
+                <div class="result-value">
+                    {% if phish_result == 'PHISHING' %} ⚠️ PHISHING
+                    {% elif phish_result == 'SAFE' %} ✔️ Safe
+                    {% else %} -- {% endif %}
+                </div>
+            </div>
+
         </div>
-        {% endif %}
     </div>
 
 </body>
